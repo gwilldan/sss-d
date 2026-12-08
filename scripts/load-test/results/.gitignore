@@ -1,0 +1,3 @@
+# Reports from load-test.js. Keep the folder, ignore the reports.
+*
+!.gitignore

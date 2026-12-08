@@ -1,0 +1,340 @@
+@import "tailwindcss" source(none);
+/* Relative to this file (src/app/), so this points at src/. */
+@source "../";
+
+/*
+ * Design system.
+ *
+ * @theme inline maps the palette custom properties onto Tailwind utilities.
+ * All colours are oklch and intentionally tuned to the home-page warm neutral
+ * aesthetic rather than a separate dark mode ramp.
+ */
+@theme inline {
+  /* next/font supplies the --font-* vars from layout.tsx; the quoted names
+     remain as fallbacks if the fonts fail to load. */
+  --font-display: var(--font-space-grotesk), "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-ibm-plex-mono), "IBM Plex Mono", ui-monospace, monospace;
+  --font-sans: var(--font-display);
+
+  --color-dusk: var(--dusk);
+  --color-panel: var(--panel);
+  --color-panel2: var(--panel2);
+  --color-line: var(--line);
+  --color-solar: var(--solar);
+  --color-teal: var(--teal);
+  --color-mute: var(--mute);
+  --color-paper: var(--paper);
+  --color-sage: var(--sage);
+  --color-destructive: var(--destructive);
+
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+}
+
+:root {
+  --radius: 0.5rem;
+
+  /* Palette: FBEFEF · A1BC98 · CFECF3 · F3E3D0 · D8E983 */
+  --dusk: oklch(0.962 0.013 17.4);
+  --panel: oklch(0.99 0.005 40);
+  --panel2: oklch(0.945 0.024 72.2);
+  --line: oklch(0.888 0.026 130);
+  --solar: oklch(0.605 0.106 116);
+  --teal: oklch(0.545 0.067 140.5);
+  --mute: oklch(0.552 0.026 148);
+  --paper: oklch(0.335 0.023 152);
+  --sage: oklch(0.765 0.058 137.9);
+  --destructive: oklch(0.577 0.245 27.325);
+
+  /* Only ever read through var() — by the gradients below and the chart bars —
+     so these are not registered as utilities. */
+  --mist: oklch(0.924 0.032 213.9);
+  --lime: oklch(0.899 0.128 116.8);
+  --cream: oklch(0.924 0.031 72.2);
+
+  --gradient-page: linear-gradient(160deg, var(--dusk) 0%, var(--cream) 38%, var(--mist) 100%);
+  --gradient-panel: linear-gradient(155deg, var(--panel) 0%, color-mix(in oklab, var(--mist) 45%, var(--panel)) 100%);
+  --gradient-solar: linear-gradient(120deg, var(--sage) 0%, var(--lime) 100%);
+  --shadow-soft: 0 12px 34px -18px color-mix(in oklab, var(--teal) 55%, transparent);
+}
+
+button {
+  cursor: pointer;
+}
+
+@layer base {
+  body {
+    background-color: var(--dusk);
+    color: var(--paper);
+    font-family: var(--font-display);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* One focus treatment everywhere: keyboard users never lose their place. */
+  :where(a, button, input, select, summary, [tabindex]):focus-visible {
+    outline: 2px solid var(--solar);
+    outline-offset: 2px;
+    border-radius: var(--radius-sm);
+  }
+}
+
+@keyframes sweep-up {
+  from {
+    transform: scaleY(0);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
+
+@keyframes glowpulse {
+  0%,
+  100% {
+    opacity: 0.45;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.75;
+    transform: scale(1.06);
+  }
+}
+
+@utility sweep {
+  transform-origin: bottom;
+  animation: sweep-up 1.1s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+@utility glow {
+  animation: glowpulse 4.5s ease-in-out infinite;
+}
+
+@utility num {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Slim scrollbars so long suggestion lists do not feel heavy. */
+@utility scroll-slim {
+  scrollbar-width: thin;
+  scrollbar-color: var(--line) transparent;
+
+  &::-webkit-scrollbar {
+    width: 8px;
+  }
+  &::-webkit-scrollbar-thumb {
+    background-color: var(--line);
+    border-radius: 999px;
+  }
+}
+
+@utility background-rad-1 {
+  background: radial-gradient(circle at 20% 10%, rgba(255, 212, 103, 0.22), transparent 24%), radial-gradient(circle at 85% 20%, rgba(106, 163, 120, 0.16), transparent 20%), linear-gradient(180deg, #faf6ee 0%, #f5f0e6 43%, #edf3e9 100%);
+}
+
+@utility white-background {
+  background: linear-gradient(135deg, #f2c94c 0%, #efb04c 48%, #8fc46f 100%);
+}
+
+@utility background-green-rad {
+   background: linear-gradient(180deg, #1d3126 0%, #23392c 28%, #314a38 100%);
+}
+
+/* Minimal MapLibre base styles kept locally to avoid a Turbopack build crash
+   on the package CSS while preserving core map layout and controls. */
+
+.maplibregl-map {
+  font: 12px/20px Helvetica Neue, Arial, Helvetica, sans-serif;
+  overflow: hidden;
+  position: relative;
+  -webkit-tap-highlight-color: rgb(0 0 0 / 0);
+}
+
+.maplibregl-canvas {
+  position: absolute;
+  left: 0;
+  top: 0;
+}
+
+.maplibregl-canvas-container.maplibregl-interactive,
+.maplibregl-ctrl-group button.maplibregl-ctrl-compass {
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
+  -moz-user-select: none;
+}
+
+.maplibregl-canvas-container.maplibregl-interactive:active,
+.maplibregl-ctrl-group button.maplibregl-ctrl-compass:active {
+  cursor: grabbing;
+}
+
+.maplibregl-canvas-container.maplibregl-touch-zoom-rotate,
+.maplibregl-canvas-container.maplibregl-touch-zoom-rotate .maplibregl-canvas {
+  touch-action: pan-x pan-y;
+}
+
+.maplibregl-canvas-container.maplibregl-touch-drag-pan,
+.maplibregl-canvas-container.maplibregl-touch-drag-pan .maplibregl-canvas {
+  touch-action: pinch-zoom;
+}
+
+.maplibregl-canvas-container.maplibregl-touch-zoom-rotate.maplibregl-touch-drag-pan,
+.maplibregl-canvas-container.maplibregl-touch-zoom-rotate.maplibregl-touch-drag-pan .maplibregl-canvas {
+  touch-action: none;
+}
+
+.maplibregl-ctrl-top-left,
+.maplibregl-ctrl-top-right,
+.maplibregl-ctrl-bottom-left,
+.maplibregl-ctrl-bottom-right {
+  position: absolute;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.maplibregl-ctrl-top-left {
+  top: 0;
+  left: 0;
+}
+
+.maplibregl-ctrl-top-right {
+  top: 0;
+  right: 0;
+}
+
+.maplibregl-ctrl-bottom-left {
+  bottom: 0;
+  left: 0;
+}
+
+.maplibregl-ctrl-bottom-right {
+  right: 0;
+  bottom: 0;
+}
+
+.maplibregl-ctrl {
+  clear: both;
+  pointer-events: auto;
+  transform: translate(0);
+}
+
+.maplibregl-ctrl-top-left .maplibregl-ctrl {
+  margin: 10px 0 0 10px;
+  float: left;
+}
+
+.maplibregl-ctrl-top-right .maplibregl-ctrl {
+  margin: 10px 10px 0 0;
+  float: right;
+}
+
+.maplibregl-ctrl-bottom-left .maplibregl-ctrl {
+  margin: 0 0 10px 10px;
+  float: left;
+}
+
+.maplibregl-ctrl-bottom-right .maplibregl-ctrl {
+  margin: 0 10px 10px 0;
+  float: right;
+}
+
+.maplibregl-ctrl button .maplibregl-ctrl-icon {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background-repeat: no-repeat;
+  background-position: 50%;
+}
+
+.maplibregl-ctrl button.maplibregl-ctrl-zoom-out .maplibregl-ctrl-icon {
+  background-image: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='29' height='29' fill='%23000' viewBox='0 0 29 29'%3E%3Cpath d='M10 13c-.75 0-1.5.75-1.5 1.5S9.25 16 10 16h9c.75 0 1.5-.75 1.5-1.5S19.75 13 19 13z'/%3E%3C/svg%3E");
+}
+
+.maplibregl-ctrl button.maplibregl-ctrl-zoom-in .maplibregl-ctrl-icon {
+  background-image: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='29' height='29' fill='%23000' viewBox='0 0 29 29'%3E%3Cpath d='M14.5 8.5c-.75 0-1.5.75-1.5 1.5v3h-3c-.75 0-1.5.75-1.5 1.5S9.25 16 10 16h3v3c0 .75.75 1.5 1.5 1.5S16 19.75 16 19v-3h3c.75 0 1.5-.75 1.5-1.5S19.75 13 19 13h-3v-3c0-.75-.75-1.5-1.5-1.5z'/%3E%3C/svg%3E");
+}
+
+.maplibregl-ctrl button.maplibregl-ctrl-compass .maplibregl-ctrl-icon {
+  background-image: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='29' height='29' viewBox='0 0 29 29'%3E%3Cpath fill='%23000' d='m10.5 14 4-8 4 8z'/%3E%3Cpath fill='%23999' d='m10.5 16 4 8 4-8z'/%3E%3C/svg%3E");
+}
+
+.maplibregl-ctrl-attrib {
+  font-size: 10px;
+  padding: 0 5px;
+}
+
+.maplibregl-ctrl-scale {
+  background: rgb(255 255 255 / 0.75);
+  border: 2px solid #333;
+  border-top: #333;
+  color: #333;
+  font-size: 10px;
+  padding: 0 5px;
+}
+
+/* MapLibre chrome, re-skinned with the palette above: the library ships a
+   light-only look that would otherwise sit outside the design system. */
+
+.maplibregl-ctrl-group {
+  background: var(--panel) !important;
+  border: 1px solid var(--line) !important;
+  border-radius: var(--radius-md) !important;
+  overflow: hidden;
+  box-shadow: var(--shadow-soft) !important;
+}
+
+.maplibregl-ctrl-group button {
+  width: 34px !important;
+  height: 34px !important;
+}
+
+.maplibregl-ctrl-group button + button {
+  border-top: 1px solid var(--line) !important;
+}
+
+.maplibregl-ctrl-group button:hover {
+  background: var(--panel2) !important;
+}
+
+.maplibregl-ctrl-attrib {
+  background: color-mix(in oklab, var(--panel) 88%, transparent) !important;
+  border-radius: var(--radius-sm) 0 0 0 !important;
+}
+
+.maplibregl-ctrl-attrib,
+.maplibregl-ctrl-attrib a {
+  color: var(--mute) !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/*
+ * Panel surface for the full-bleed map layout: the map is the ground, so
+ * panels have to sit on top of aerial imagery without losing their text.
+ *
+ * Opaque is the safe default. The translucent tint is only worth it when the
+ * blur behind it will actually happen — without one, a thin panel over aerial
+ * imagery is unreadable — so the two are enabled together, not separately.
+ * The prefixed property is left to the compiler rather than written by hand.
+ */
+@utility glass {
+  background-color: var(--panel);
+  backdrop-filter: blur(14px) saturate(1.1);
+}
+
+@supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+  .glass {
+    background-color: color-mix(in oklab, var(--panel) 82%, transparent);
+  }
+}

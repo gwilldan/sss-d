@@ -1,0 +1,5 @@
+# Keep secrets, local installs, build output and the load-test tools out of the image.
+.env*
+node_modules
+.next
+scripts
